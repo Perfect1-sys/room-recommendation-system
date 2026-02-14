@@ -1,0 +1,260 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    /* --- PAGE HEADER --- */
+    .results-header {
+        margin-bottom: 30px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 15px;
+    }
+    .results-header h2 {
+        color: #2c3e50;
+        font-weight: 800;
+        margin: 0;
+    }
+    .query-tag {
+        color: #7f8c8d;
+        font-size: 0.95rem;
+        margin-top: 5px;
+    }
+
+    /* --- SPELLING CORRECTION ALERT --- */
+    .correction-alert {
+        background-color: #fff8e1; /* Soft Yellow */
+        color: #b7791f;
+        padding: 16px;
+        border-radius: 8px;
+        border-left: 5px solid #ecc94b;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.95rem;
+    }
+    .correction-icon { font-size: 1.2rem; }
+
+    /* --- RESULT CARD --- */
+    .result-card {
+        display: flex;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        margin-bottom: 25px;
+        border: 1px solid #f1f1f1;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .result-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        border-color: #00b894; /* Green border on hover */
+    }
+
+    /* Image Section */
+    .result-img {
+        width: 280px;
+        background-color: #f0f2f5;
+        position: relative;
+        flex-shrink: 0;
+    }
+    .result-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .no-img-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #bdc3c7;
+        font-size: 3rem;
+    }
+
+    /* Content Section */
+    .result-body {
+        padding: 25px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .result-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+    }
+    .result-title {
+        margin: 0;
+        color: #2c3e50;
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+    .result-price {
+        color: #00b894;
+        font-weight: 800;
+        font-size: 1.3rem;
+        white-space: nowrap;
+    }
+
+    .result-loc {
+        color: #7f8c8d;
+        font-size: 0.95rem;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    /* Badges */
+    .amenity-badge {
+        display: inline-block;
+        font-size: 0.8rem;
+        padding: 4px 10px;
+        background: #f1f3f5;
+        color: #495057;
+        border-radius: 20px;
+        margin-right: 5px;
+        margin-bottom: 5px;
+    }
+    
+    .ai-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-top: auto; /* Pushes to bottom */
+        align-self: flex-start;
+        box-shadow: 0 2px 6px rgba(0, 184, 148, 0.3);
+    }
+
+    /* Button */
+    .view-btn {
+        margin-top: auto;
+        padding: 10px 20px;
+        background: white;
+        color: #2c3e50;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.2s;
+        text-align: center;
+    }
+    .view-btn:hover {
+        border-color: #2c3e50;
+        background: #2c3e50;
+        color: white;
+    }
+
+    /* --- MOBILE RESPONSIVE --- */
+    @media (max-width: 768px) {
+        .result-card { flex-direction: column; }
+        .result-img { width: 100%; height: 200px; }
+    }
+
+    /* --- EMPTY STATE --- */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    .empty-icon { font-size: 4rem; margin-bottom: 20px; opacity: 0.5; }
+
+    .section-divider {
+        margin: 50px 0 20px 0;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #eee;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .badge-exact { background: #00b894; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; }
+    .badge-ai { background: #6c5ce7; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; }
+</style>
+
+<div style="max-width: 900px; margin: 0 auto;">
+    
+    <div class="results-header">
+        <h2>Search Results</h2>
+        <p class="query-tag">For: <b>"{{ search_location }} {{ query }}"</b></p>
+    </div>
+
+    {% if exact_rooms %}
+        <div class="section-divider">
+            <h3 style="margin:0; color: #2c3e50;">🎯 Exact Matches</h3>
+            <span style="font-size: 0.9rem; color: #7f8c8d;">(Matches Location & Budget)</span>
+        </div>
+
+        {% for room in exact_rooms %}
+            <div class="result-card" style="border-left: 5px solid #00b894;"> <div class="result-img">
+                    {% if room.image %} <img src="{{ room.image.url }}"> {% else %} <div class="no-img-placeholder">🏠</div> {% endif %}
+                </div>
+                <div class="result-body">
+                    <div class="result-top">
+                        <h3 class="result-title">{{ room.title }}</h3>
+                        <div class="result-price">Rs. {{ room.price }}</div>
+                    </div>
+                    <div class="result-loc">📍 {{ room.location }}</div>
+                    <div style="margin-bottom: 15px;">
+                        <span style="font-size: 0.85rem; color: #999;">Includes: {{ room.amenities|truncatechars:40 }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto;">
+                        <!-- <span class="badge-exact">✔ 100% Match</span> -->
+                        <a href="{% url 'room_detail' room.id %}" class="view-btn">View Details</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if recommended_rooms %}
+        <div class="section-divider">
+            <h3 style="margin:0; color: #2c3e50;">✨ Recommended for You</h3>
+            <span style="font-size: 0.9rem; color: #7f8c8d;">(Similar vibes & nearby options)</span>
+        </div>
+
+        {% for room in recommended_rooms %}
+            <div class="result-card" style="opacity: 0.9;"> <div class="result-img">
+                    {% if room.image %} <img src="{{ room.image.url }}"> {% else %} <div class="no-img-placeholder">🏠</div> {% endif %}
+                </div>
+                <div class="result-body">
+                    <div class="result-top">
+                        <h3 class="result-title">{{ room.title }}</h3>
+                        <div class="result-price">Rs. {{ room.price }}</div>
+                    </div>
+                    <div class="result-loc">📍 {{ room.location }}</div>
+                    <div style="margin-bottom: 15px;">
+                        <span style="font-size: 0.85rem; color: #999;">Includes: {{ room.amenities|truncatechars:40 }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto;">
+                        <span class="badge-ai">🤖 AI Suggestion</span>
+                        <a href="{% url 'room_detail' room.id %}" class="view-btn">View Details</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if not exact_rooms and not recommended_rooms %}
+        <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <h3>No rooms found</h3>
+            <p>We couldn't find any rooms matching your criteria.</p>
+            <a href="{% url 'search' %}" class="view-btn">Try New Search</a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

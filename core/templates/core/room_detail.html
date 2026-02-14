@@ -1,0 +1,104 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 40px auto; background: white; padding: 40px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #f0f2f5;">
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px; border-bottom: 2px solid #f8f9fa; padding-bottom: 20px;">
+        <div style="flex: 1; padding-right: 20px;">
+            <h1 style="color: #2c3e50; margin: 0 0 10px 0; font-size: 2.2rem; line-height: 1.2;">{{ room.title }}</h1>
+            <p style="color: #7f8c8d; font-size: 1.1rem; margin: 0;">📍 {{ room.location }}</p>
+        </div>
+        <div style="text-align: right; white-space: nowrap;">
+            <h3 style="color: #00b894; margin: 0; font-size: 1.8rem; font-weight: 800;">Rs. {{ room.price }}</h3>
+            <span style="font-size: 0.95rem; color: #95a5a6; font-weight: 600;">per month</span>
+        </div>
+    </div>
+
+    <div style="width: 100%; height: 450px; background: #eee; border-radius: 12px; overflow: hidden; margin-bottom: 20px;">
+        {% if room.image %}
+            <img src="{{ room.image.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+        {% else %}
+            <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 4rem; color: #bdc3c7;">🏠</div>
+        {% endif %}
+    </div>
+
+    {% if room.additional_images.all %}
+        <h3 style="margin-top: 30px; margin-bottom: 15px; color: #2c3e50; font-size: 1.2rem;">📸 Room Gallery</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+            {% for pic in room.additional_images.all %}
+                <div style="height: 150px; border-radius: 8px; overflow: hidden; border: 1px solid #eee; background: #fafafa;">
+                    <img src="{{ pic.image.url }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div style="margin-top: 40px;">
+        <h3 style="color: #2c3e50; font-size: 1.2rem; margin-bottom: 10px;">✨ Amenities</h3>
+        <p style="color: #495057; line-height: 1.6; background: #f8f9fa; padding: 18px; border-radius: 8px; border: 1px solid #e9ecef;">
+            {{ room.amenities }}
+        </p>
+
+        <h3 style="color: #2c3e50; font-size: 1.2rem; margin-top: 30px; margin-bottom: 10px;">📝 Description</h3>
+        <p style="color: #495057; line-height: 1.8; font-size: 1.05rem;">
+            {{ room.description|linebreaksbr }}
+        </p>
+    </div>
+
+    <div style="margin-top: 50px; padding: 30px; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e9ecef;">
+        
+        <h3 style="margin-top: 0; color: #2c3e50; display: flex; align-items: center; gap: 10px;">
+            📞 Contact Landlord
+        </h3>
+        
+        <div style="display: flex; gap: 20px; font-size: 1.1rem; color: #333; margin-bottom: 25px; flex-wrap: wrap;">
+            <div>
+                <strong style="color: #7f8c8d;">Phone:</strong> 
+                <a href="tel:{{ room.contact_number }}" style="color: #007bff; text-decoration: none; font-weight: 600;">{{ room.contact_number }}</a>
+            </div>
+            {% if room.landlord.email %}
+            <div>
+                <strong style="color: #7f8c8d;">Email:</strong> 
+                <a href="mailto:{{ room.landlord.email }}" style="color: #007bff; text-decoration: none; font-weight: 600;">{{ room.landlord.email }}</a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if user.is_authenticated and user != room.landlord %}
+            <div style="background-color: #f8f9fa; border: 1px solid #dfe6e9; padding: 20px; border-radius: 12px;">
+                <h4 style="margin-top: 0; color: #2c3e50; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                    💬 Send a Direct Message
+                </h4>
+                
+                <form action="{% url 'send_message_room' room.landlord.id room.id %}" method="post">
+                    {% csrf_token %}
+                    <textarea name="body" rows="3" placeholder="Hi, is this room still available? When can I visit?" required
+                              style="width: 100%; padding: 15px; border-radius: 8px; border: 2px solid #ecf0f1; font-family: inherit; font-size: 0.95rem; resize: vertical; outline: none; transition: border-color 0.3s; box-sizing: border-box;"
+                              onfocus="this.style.borderColor='#00b894'" onblur="this.style.borderColor='#ecf0f1'"></textarea>
+                    
+                    <button type="submit" 
+                            style="margin-top: 12px; width: 100%; padding: 14px; background: #00b894; color: white; border: none; border-radius: 8px; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 10px rgba(0, 184, 148, 0.2);"
+                            onmouseover="this.style.backgroundColor='#00a884'; this.style.transform='translateY(-2px)'"
+                            onmouseout="this.style.backgroundColor='#00b894'; this.style.transform='translateY(0)'">
+                        ✉️ Send Message to Host
+                    </button>
+                </form>
+            </div>
+        {% elif not user.is_authenticated %}
+            <div style="background: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; border-left: 5px solid #ffeeba;">
+                Please <a href="{% url 'login' %}" style="font-weight: bold; color: #856404; text-decoration: underline;">Login</a> to send a direct message to the host.
+            </div>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 40px; padding-top: 30px; border-top: 1px solid #eee; text-align: center;">
+        <a href="{% url 'home' %}" 
+           style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 25px; background: #f1f3f5; color: #495057; text-decoration: none; border-radius: 50px; font-weight: 600; font-size: 0.95rem; transition: all 0.2s;"
+           onmouseover="this.style.background='#e2e6ea'; this.style.color='#2c3e50'; this.style.transform='translateX(-3px)'"
+           onmouseout="this.style.background='#f1f3f5'; this.style.color='#495057'; this.style.transform='translateX(0)'">
+            &larr; Back to Home
+        </a>
+    </div>
+
+</div>
+{% endblock %}

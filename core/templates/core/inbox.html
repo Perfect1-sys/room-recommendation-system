@@ -1,0 +1,339 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    /* WhatsApp Web Style Layout */
+    .chat-container {
+        display: flex;
+        height: 80vh;
+        max-width: 1200px;
+        margin: 20px auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden;
+        border: 1px solid #ddd;
+    }
+
+    /* --- LEFT SIDEBAR (CONTACTS) --- */
+    .chat-sidebar {
+        width: 35%;
+        background: #f8f9fa;
+        border-right: 1px solid #ddd;
+        display: flex;
+        flex-direction: column;
+    }
+    .sidebar-header {
+        padding: 20px;
+        background: #2c3e50;
+        color: white;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+    .contact-list {
+        overflow-y: auto;
+        flex-grow: 1;
+    }
+    .contact-item {
+        display: flex;
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+        text-decoration: none;
+        color: #333;
+        transition: background 0.2s;
+        align-items: center;
+        gap: 15px;
+    }
+    .contact-item:hover, .contact-item.active {
+        background: #ebebeb;
+    }
+    .contact-avatar {
+        width: 50px;
+        height: 50px;
+        background: #00b894;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+        flex-shrink: 0;
+        overflow:hidden;
+    }
+    .contact-details { flex-grow: 1; overflow: hidden; }
+    .contact-name { font-weight: bold; font-size: 1rem; margin-bottom: 3px; }
+    .contact-room { font-size: 0.8rem; color: #00b894; font-weight: bold; }
+    .contact-msg { font-size: 0.85rem; color: #777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    
+    .unread-dot {
+        width: 12px;
+        height: 12px;
+        background: #e74c3c;
+        border-radius: 50%;
+    }
+
+    /* --- RIGHT PANE (ACTIVE CHAT) --- */
+    .chat-main {
+        width: 65%;
+        display: flex;
+        flex-direction: column;
+        background: #efeae2;
+        position: relative;
+    }
+    
+    /* Chat Header */
+    .chat-header {
+        padding: 15px 20px;
+        background: #ffffff;
+        border-bottom: 1px solid #ddd;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        z-index: 10;
+    }
+    .header-info h3 { margin: 0; font-size: 1.1rem; color: #2c3e50; display: flex; align-items: center; gap: 10px; }
+    .header-info a.room-link { color: #00b894; font-size: 0.85rem; text-decoration: none; font-weight: bold; display: block; margin-top: 4px; }
+    .header-info a.room-link:hover { text-decoration: underline; }
+
+    /* Messages Area */
+    .chat-messages {
+        flex-grow: 1;
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .message-bubble {
+        max-width: 60%;
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        position: relative;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .message-bubble img {
+        max-width: 100%;
+        border-radius: 6px;
+        margin-bottom: 5px;
+    }
+    .message-time {
+        display: block;
+        font-size: 0.7rem;
+        color: rgba(0,0,0,0.4);
+        text-align: right;
+        margin-top: 5px;
+    }
+
+    .msg-received { align-self: flex-start; background: #ffffff; border-top-left-radius: 0; }
+    .msg-sent { align-self: flex-end; background: #d9fdd3; border-top-right-radius: 0; }
+
+    /* Input Area */
+    .chat-input-area {
+        padding: 15px 20px;
+        background: #f0f2f5;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .file-upload-btn {
+        background: #fff;
+        border: none;
+        color: #7f8c8d;
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 10px;
+        border-radius: 50%;
+        transition: 0.2s;
+    }
+    .file-upload-btn:hover { background: #e0e0e0; color: #2c3e50; }
+    
+    .chat-input {
+        flex-grow: 1;
+        padding: 15px;
+        border: none;
+        border-radius: 25px;
+        font-size: 1rem;
+        outline: none;
+    }
+    .send-btn {
+        background: #00b894;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+    .send-btn:hover { background: #00a884; }
+
+    .chat-empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        flex-direction: column;
+        color: #7f8c8d;
+    }
+</style>
+
+<div class="chat-container">
+    
+    <div class="chat-sidebar">
+        <div class="sidebar-header">Inbox 📬</div>
+        
+        <div class="contact-list">
+            
+            {% for group_id, group_data in grouped_chats.items %}
+                
+                <details {% if active_room and active_room.id == group_data.room.id %}open{% endif %} style="border-bottom: 1px solid #eee;">
+                    
+                    <summary style="padding: 15px; background: #f1f3f5; cursor: pointer; font-weight: bold; color: #2c3e50; outline: none; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                        <span style="display: flex; align-items: center; gap: 8px;">
+                            🏠 
+                            {% if group_data.room == 'General Inquiries' %}
+                                General Messages
+                            {% else %}
+                                {{ group_data.room.title|truncatechars:20 }}
+                            {% endif %}
+                        </span>
+                        <span style="font-size: 0.8rem; background: #ddd; padding: 2px 8px; border-radius: 10px; color: #555;">
+                            {{ group_data.chats|length }}
+                        </span>
+                    </summary>
+                    
+                    <div style="background: white;">
+                        {% for chat in group_data.chats %}
+                            <a href="{% url 'inbox_chat' chat.other_user.id chat.room.id|default:'0' %}" 
+                               class="contact-item {% if active_other_user.id == chat.other_user.id and active_room.id == chat.room.id %}active{% endif %}"
+                               style="padding-left: 25px; border-left: 4px solid transparent; {% if active_other_user.id == chat.other_user.id %}border-left-color: #00b894;{% endif %}">
+                                
+                                <div class="contact-avatar" style="width: 40px; height: 40px;">
+                                    {% if chat.other_user.profile.image %}
+                                        <img src="{{ chat.other_user.profile.image.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    {% else %}
+                                        {{ chat.other_user.username|first|upper }}
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="contact-details">
+                                    <div class="contact-name" style="font-size: 0.95rem;">
+                                        {{ chat.other_user.username }}
+                                        <span style="font-size: 0.7rem; color: #999; font-weight: normal;">
+                                            ({{ chat.other_user.profile.job_category }})
+                                        </span>
+                                    </div>
+                                    <div class="contact-msg" style="font-size: 0.8rem;">
+                                        {% if chat.last_message.sender == user %}You: {% endif %}
+                                        {% if chat.last_message.attachment %}📷 Photo{% else %}{{ chat.last_message.body|truncatechars:20 }}{% endif %}
+                                    </div>
+                                </div>
+                                
+                                {% if chat.unread %}<div class="unread-dot"></div>{% endif %}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </details>
+
+            {% empty %}
+                <div style="padding: 30px; text-align: center; color: #999;">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">📭</div>
+                    No messages yet.
+                </div>
+            {% endfor %}
+            
+        </div>
+    </div>
+
+    <div class="chat-main">
+        {% if active_other_user %}
+            
+            <div class="chat-header">
+               <div class="contact-avatar" style="width:40px; height:40px;">
+    {% if active_other_user.profile.image %}
+        <img src="{{ active_other_user.profile.image.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+    {% else %}
+        {{ active_other_user.username|first|upper }}
+    {% endif %}
+</div>
+                <div class="header-info">
+                    <h3>
+                        {{ active_other_user.username }}
+                        <a href="{% url 'profile_view' active_other_user.id %}" style="font-size: 0.8rem; background: #f0f2f5; padding: 5px 10px; border-radius: 20px; text-decoration: none; color: #2c3e50; border: 1px solid #ddd; margin-left: 10px;">
+                            👤 View Profile
+                        </a>
+                    </h3>
+                    {% if active_room %}
+                        <a href="{% url 'room_detail' active_room.id %}" target="_blank" class="room-link">Regarding: {{ active_room.title }} ↗</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatBox">
+                {% for msg in active_messages %}
+                    <div class="message-bubble {% if msg.sender == user %}msg-sent{% else %}msg-received{% endif %}">
+                        
+                        {% if msg.attachment %}
+                            <a href="{{ msg.attachment.url }}" target="_blank">
+                                <img src="{{ msg.attachment.url }}" alt="Attachment">
+                            </a>
+                        {% endif %}
+                        
+                        {% if msg.body %}
+                            <div>{{ msg.body|linebreaksbr }}</div>
+                        {% endif %}
+                        
+                        <span class="message-time">{{ msg.created_at|time:"H:i" }}</span>
+                    </div>
+                {% empty %}
+                    <p style="text-align: center; color: #888;">Say hello to start the conversation!</p>
+                {% endfor %}
+            </div>
+
+            <form class="chat-input-area" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <label class="file-upload-btn" title="Attach Photo">
+                    📎
+                    <input type="file" name="attachment" accept="image/*,video/*" style="display: none;" id="fileInput">
+                </label>
+                
+                <input type="text" name="body" class="chat-input" placeholder="Type a message..." id="msgInput">
+                
+                <button type="submit" class="send-btn">Send</button>
+            </form>
+
+        {% else %}
+            <div class="chat-empty">
+                <div style="font-size: 4rem; margin-bottom: 20px;">💬</div>
+                <h2>Your Messages</h2>
+                <p>Select a conversation from the left to start chatting.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const chatBox = document.getElementById('chatBox');
+        if (chatBox) {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        const fileInput = document.getElementById('fileInput');
+        const msgInput = document.getElementById('msgInput');
+        if(fileInput) {
+            fileInput.addEventListener('change', function() {
+                if(this.files.length > 0) {
+                    msgInput.placeholder = "📷 " + this.files[0].name + " attached...";
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

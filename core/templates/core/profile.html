@@ -1,0 +1,62 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 50px auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border: 1px solid #f0f2f5;">
+    
+    <div style="height: 120px; background: linear-gradient(135deg, #2c3e50, #4ca1af);"></div>
+
+    <div style="padding: 0 30px 40px 30px; margin-top: -60px; text-align: center;">
+        
+        <div style="width: 120px; height: 120px; border-radius: 50%; border: 5px solid white; overflow: hidden; margin: 0 auto; background: white; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <img src="{{ profile_user.profile.image.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+
+        <h2 style="color: #2c3e50; margin: 15px 0 5px 0;">{{ profile_user.username }}</h2>
+        
+        <div style="display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 5px 15px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; margin-bottom: 20px;">
+            {{ profile_user.profile.get_job_category_display }}
+        </div>
+
+        <div style="text-align: left; margin-top: 20px;">
+            <div style="padding: 15px; border-bottom: 1px solid #eee;">
+                <strong style="color: #7f8c8d; font-size: 0.9rem; display: block; margin-bottom: 5px;">PROFESSION / TITLE</strong>
+                <div style="color: #333; font-size: 1.1rem;">
+                    {% if profile_user.profile.profession_title %}
+                        {{ profile_user.profile.profession_title }}
+                    {% else %}
+                        <span style="color: #ccc;">Not specified</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="padding: 15px; border-bottom: 1px solid #eee;">
+                <strong style="color: #7f8c8d; font-size: 0.9rem; display: block; margin-bottom: 5px;">ABOUT ME</strong>
+                <p style="color: #555; line-height: 1.6; margin: 0;">
+                    {% if profile_user.profile.bio %}
+                        {{ profile_user.profile.bio }}
+                    {% else %}
+                        <span style="color: #ccc;">No bio added yet.</span>
+                    {% endif %}
+                </p>
+            </div>
+            
+            {% if profile_user.profile.phone %}
+            <div style="padding: 15px;">
+                <strong style="color: #7f8c8d; font-size: 0.9rem; display: block; margin-bottom: 5px;">CONTACT</strong>
+                <span style="color: #333;">{{ profile_user.profile.phone }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if request.user == profile_user %}
+            <a href="{% url 'edit_profile' %}" class="btn" style="display: block; width: 100%; margin-top: 20px; background: #2c3e50; color: white; padding: 12px; border-radius: 8px; text-decoration: none;">
+                ✏️ Edit My Profile
+            </a>
+        {% else %}
+            <a href="{% url 'inbox' %}" class="btn" style="display: block; width: 100%; margin-top: 20px; background: #00b894; color: white; padding: 12px; border-radius: 8px; text-decoration: none;">
+                💬 Send Message
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

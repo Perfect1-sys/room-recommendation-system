@@ -1,0 +1,97 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    /* ... Copy the CSS from add_room.html ... */
+    /* Or better: Keep it in base.html or a separate CSS file */
+    /* Including the main parts here for safety */
+    .form-card { max-width: 800px; margin: 40px auto; background: #ffffff; padding: 40px; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); border: 1px solid #f0f2f5; }
+    .form-header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #f8f9fa; padding-bottom: 20px; }
+    .form-header h2 { color: #2c3e50; font-weight: 800; font-size: 1.8rem; }
+    .form-group { margin-bottom: 25px; }
+    .form-control { width: 100%; padding: 12px 16px; border: 2px solid #ecf0f1; border-radius: 8px; box-sizing: border-box; }
+    .btn-submit { background: #3498db; color: white; width: 100%; padding: 16px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 20px; }
+    .btn-submit:hover { background: #2980b9; }
+    
+    .amenities-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .checkbox-label { display: flex; align-items: center; gap: 10px; background: #ffffff; padding: 12px; border: 1px solid #dee2e6; border-radius: 8px; cursor: pointer; }
+    .checkbox-label input:checked + span { color: #3498db; font-weight: bold; }
+    .checkbox-label input { accent-color: #3498db; }
+</style>
+
+<div class="form-card">
+    <div class="form-header">
+        <h2>Edit Property Details</h2>
+        <p>Update information for <b>{{ room.title }}</b></p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Listing Title</label>
+            <input type="text" name="title" value="{{ room.title }}" class="form-control" required>
+        </div>
+
+        <div style="display: flex; gap: 20px;">
+            <div style="flex: 1;" class="form-group">
+                <label>Location</label>
+                <select name="location" class="form-control" required>
+                    {% for loc in locations %}
+                        <option value="{{ loc }}" {% if room.location == loc %}selected{% endif %}>{{ loc }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="flex: 1;" class="form-group">
+                <label>Price (NPR)</label>
+                <input type="number" name="price" value="{{ room.price }}" class="form-control" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Contact Number</label>
+            <input type="number" name="contact_number" value="{{ room.contact_number }}" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label>Features & Amenities</label>
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; border: 1px solid #e9ecef;">
+                <div class="amenities-grid">
+                    {% for amenity in amenities_list %}
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="amenities" value="{{ amenity }}" 
+                                {% if amenity in room.amenities %}checked{% endif %}>
+                            <span>{{ amenity }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                
+                <div style="margin-top: 15px;">
+                    <label style="font-size: 0.85rem; color: #666;">Other / Extra (Previously: {{ room.amenities }})</label>
+                    <input type="text" name="other_amenities" class="form-control" placeholder="Add new extras here...">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" class="form-control" rows="5">{{ room.description }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Update Photo</label>
+            {% if room.image %}
+                <div style="margin-bottom: 10px;">
+                    <img src="{{ room.image.url }}" style="height: 100px; border-radius: 8px;">
+                    <br><small>Current Photo</small>
+                </div>
+            {% endif %}
+            <input type="file" name="image" class="form-control" accept="image/*">
+        </div>
+
+        <button type="submit" class="btn-submit">💾 Save Changes</button>
+        <a href="{% url 'home' %}" style="display: block; text-align: center; margin-top: 15px; color: #7f8c8d; text-decoration: none;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    .auth-container {
+        max-width: 500px; /* Slightly wider for register form */
+        margin: 50px auto;
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        border: 1px solid #f1f1f1;
+    }
+    .auth-header { text-align: center; }
+    .auth-header h2 { color: #2c3e50; font-weight: 800; margin-bottom: 10px; font-size: 2rem; }
+    .auth-header p { color: #95a5a6; margin-bottom: 30px; }
+    
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; color: #34495e; font-weight: 600; margin-bottom: 8px; font-size: 0.9rem; }
+    
+    /* Auto-style Django Form Fields */
+    .form-group input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+        font-size: 1rem;
+        box-sizing: border-box;
+        transition: border 0.3s;
+    }
+    .form-group input:focus {
+        border-color: #00b894;
+        outline: none;
+    }
+    
+    /* Help text style (e.g. password rules) */
+    .helptext {
+        display: block;
+        font-size: 0.8rem;
+        color: #95a5a6;
+        margin-top: 5px;
+    }
+    
+    .btn-auth {
+        width: 100%;
+        background: #00b894; /* Green for Register */
+        color: white;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 15px;
+        transition: background 0.3s;
+    }
+    .btn-auth:hover { background: #00a884; }
+    
+    .auth-footer { text-align: center; margin-top: 25px; color: #7f8c8d; }
+    .auth-footer a { color: #2c3e50; font-weight: bold; text-decoration: none; }
+</style>
+
+<div class="auth-container">
+    <div class="auth-header">
+        <h2>Create Account</h2>
+        <p>Join thousands of users finding their perfect stay.</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                
+                {% if field.help_text %}
+                    <small class="helptext">{{ field.help_text }}</small>
+                {% endif %}
+                
+                {% for error in field.errors %}
+                    <p style="color: red; font-size: 0.8rem; margin-top: 5px;">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn-auth">Create Account</button>
+    </form>
+
+    <div class="auth-footer">
+        Already have an account? <a href="{% url 'login' %}">Login here</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    /* CENTERED LAYOUT */
+    .logout-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 60vh; /* Takes up most of the screen height */
+        text-align: center;
+    }
+
+    .logout-card {
+        background: white;
+        padding: 50px 40px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        max-width: 450px;
+        width: 100%;
+        border: 1px solid #f0f2f5;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    /* ANIMATION */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ICON */
+    .logout-icon {
+        width: 80px;
+        height: 80px;
+        background: #e8f5e9;
+        color: #2e7d32;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        margin: 0 auto 25px auto;
+    }
+
+    /* TEXT */
+    h2 { color: #2c3e50; margin-bottom: 10px; font-weight: 800; }
+    p { color: #7f8c8d; font-size: 1.05rem; margin-bottom: 30px; }
+
+    /* BUTTONS */
+    .btn-login {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        background: #2c3e50;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.2s;
+        margin-bottom: 15px;
+    }
+    .btn-login:hover {
+        background: #34495e;
+        transform: translateY(-2px);
+    }
+
+    .btn-home {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        background: white;
+        color: #7f8c8d;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.2s;
+        box-sizing: border-box; /* Fixes padding width issues */
+    }
+    .btn-home:hover {
+        border-color: #bdc3c7;
+        color: #2c3e50;
+    }
+
+</style>
+
+<div class="logout-container">
+    <div class="logout-card">
+        
+        <div class="logout-icon">👋</div>
+
+        <h2>See You Soon!</h2>
+        <p>You have been successfully logged out. <br>We hope to see you back here shortly.</p>
+
+        <a href="{% url 'login' %}" class="btn-login">
+            Log In Again
+        </a>
+
+        <a href="{% url 'home' %}" class="btn-home">
+            Return to Home Page
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}

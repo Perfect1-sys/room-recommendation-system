@@ -1,0 +1,276 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+    /* --- FORM CONTAINER STYLES --- */
+    .form-card {
+        max-width: 800px;
+        margin: 40px auto;
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        border: 1px solid #f0f2f5;
+    }
+    .form-header {
+        text-align: center;
+        margin-bottom: 30px;
+        border-bottom: 2px solid #f8f9fa;
+        padding-bottom: 20px;
+    }
+    .form-header h2 {
+        color: #2c3e50;
+        font-weight: 800;
+        margin-bottom: 8px;
+        font-size: 1.8rem;
+    }
+    .form-header p {
+        color: #95a5a6;
+        font-size: 0.95rem;
+    }
+
+    /* --- INPUT FIELDS --- */
+    .form-group { margin-bottom: 25px; }
+    .form-group label {
+        display: block;
+        color: #34495e;
+        font-weight: 700;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+    }
+    .form-control {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #ecf0f1;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+        background: #fdfdfd;
+    }
+    .form-control:focus {
+        border-color: #00b894;
+        background: #fff;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(0, 184, 148, 0.1);
+    }
+    .form-row { display: flex; gap: 20px; }
+    .col { flex: 1; }
+
+    /* --- AMENITIES GRID --- */
+    .amenities-wrapper {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #e9ecef;
+    }
+    .amenities-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 12px;
+    }
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #ffffff;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.9rem;
+        color: #555;
+    }
+    .checkbox-label:hover {
+        border-color: #00b894;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    .checkbox-label input:checked + span {
+        color: #00b894;
+        font-weight: bold;
+    }
+    .checkbox-label input {
+        accent-color: #00b894;
+        transform: scale(1.2);
+    }
+
+    /* --- VALIDATION & BUTTONS --- */
+    .error-msg {
+        color: #e74c3c;
+        font-size: 0.85rem;
+        margin-top: 6px;
+        display: none;
+        font-weight: 600;
+        background: #fdf0f0;
+        padding: 5px 10px;
+        border-radius: 4px;
+        border-left: 3px solid #e74c3c;
+    }
+    .input-error {
+        border-color: #e74c3c !important;
+        background-color: #fff8f8;
+    }
+    
+    .btn-submit {
+        background: #00b894;
+        color: white;
+        width: 100%;
+        padding: 16px;
+        border: none;
+        border-radius: 8px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 20px;
+        box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+    }
+    .btn-submit:hover {
+        background: #00a884;
+        transform: translateY(-2px);
+    }
+    .btn-submit:disabled {
+        background: #bdc3c7;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+    }
+</style>
+
+<div class="form-card">
+    <div class="form-header">
+        <h2>List Your Property</h2>
+        <p>Fill in the details below to reach thousands of potential tenants.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" id="roomForm">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Listing Title</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. Spacious Sunny Room near College" required>
+        </div>
+
+        <div class="form-row">
+            <div class="col form-group">
+                <label>Location</label>
+                <select name="location" class="form-control" required>
+                    <option value="" disabled selected>Select Area...</option>
+                    {% for loc in locations %}
+                        <option value="{{ loc }}">{{ loc }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col form-group">
+                <label>Monthly Rent (NPR)</label>
+                <input type="number" name="price" id="price" class="form-control" placeholder="e.g. 15000" required min="1">
+                <div id="priceError" class="error-msg">⚠️ Price must be greater than 0</div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Contact Number</label>
+            <input type="number" name="contact_number" id="contact_number" class="form-control" placeholder="e.g. 9841XXXXXX" required>
+            <div id="phoneError" class="error-msg">⚠️ Invalid Phone! Must start with 9 and be 10 digits.</div>
+        </div>
+
+        <div class="form-group">
+            <label>Features & Amenities</label>
+            <div class="amenities-wrapper">
+                <div class="amenities-grid">
+                    {% for amenity in amenities_list %}
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="amenities" value="{{ amenity }}">
+                            <span>{{ amenity }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                
+                <div style="margin-top: 15px; border-top: 1px solid #ddd; padding-top: 15px;">
+                    <label style="font-size: 0.85rem; color: #666; margin-bottom: 5px;">Other Features (Optional)</label>
+                    <input type="text" name="other_amenities" class="form-control" placeholder="e.g. Garden, CCTV, Security Guard" style="font-size: 0.9rem;">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" class="form-control" rows="5" placeholder="Describe the room, house rules, or environment..."></textarea>
+        </div>
+
+        <!-- <div class="form-group">
+            <label>Room Photo</label>
+            <div style="border: 2px dashed #bdc3c7; padding: 20px; border-radius: 8px; text-align: center; background: #fafafa;">
+                <input type="file" name="image" class="form-control" accept="image/*" style="border: none; background: transparent;">
+                <small style="color: #7f8c8d; display: block; margin-top: 5px;">Supported formats: JPG, PNG</small>
+            </div>
+        </div> -->
+        <div class="form-row">
+            <div class="col form-group">
+                <label>Cover Photo (Main Image)</label>
+                <div style="border: 2px dashed #00b894; padding: 20px; border-radius: 8px; text-align: center; background: #f0fdf4;">
+                    <input type="file" name="image" class="form-control" accept="image/*" required style="border: none; background: transparent;">
+                    <small style="color: #00b894; display: block; margin-top: 5px; font-weight: bold;">This shows in search results</small>
+                </div>
+            </div>
+
+            <div class="col form-group">
+                <label>Gallery Photos (Optional)</label>
+                <div style="border: 2px dashed #bdc3c7; padding: 20px; border-radius: 8px; text-align: center; background: #fafafa;">
+                    <input type="file" name="room_photos" class="form-control" accept="image/*" multiple style="border: none; background: transparent;">
+                    <small style="color: #7f8c8d; display: block; margin-top: 5px;">Hold Ctrl/Cmd to select multiple images</small>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-submit" disabled>Publish Listing</button>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const phoneInput = document.getElementById('contact_number');
+        const priceInput = document.getElementById('price');
+        const submitBtn = document.getElementById('submitBtn');
+        const phoneError = document.getElementById('phoneError');
+        const priceError = document.getElementById('priceError');
+
+        function checkValidity() {
+            const isPhoneValid = /^9\d{9}$/.test(phoneInput.value);
+            const isPriceValid = parseFloat(priceInput.value) > 0;
+
+            // Toggle Error Styles
+            if (!isPhoneValid && phoneInput.value.length > 0) {
+                phoneInput.classList.add('input-error');
+                phoneError.style.display = 'block';
+            } else {
+                phoneInput.classList.remove('input-error');
+                phoneError.style.display = 'none';
+            }
+
+            if (!isPriceValid && priceInput.value.length > 0) {
+                priceInput.classList.add('input-error');
+                priceError.style.display = 'block';
+            } else {
+                priceInput.classList.remove('input-error');
+                priceError.style.display = 'none';
+            }
+
+            // Button State
+            if (isPhoneValid && isPriceValid) {
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Publish Listing";
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.innerText = "Fix Errors to Publish";
+            }
+        }
+
+        phoneInput.addEventListener('input', checkValidity);
+        priceInput.addEventListener('input', checkValidity);
+    });
+</script>
+{% endblock %}
